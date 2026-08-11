@@ -69,5 +69,9 @@ require("lazy").setup({
     { "metalelf0/black-metal-theme-neovim", lazy = true, priority = 1000 },
     { "oskarnurm/koda.nvim", lazy = true, priority = 1000 },
     { "casedami/neomodern.nvim", lazy = true, priority = 1000 },
+    { "savq/melange-nvim", lazy = true, priority = 1000 },
+    { "bettervim/yugen.nvim", lazy = true, priority = 1000 },
+    { "rose-pine/neovim", name = "rose-pine", lazy = true, priority = 1000 },
+    { "rebelot/kanagawa.nvim", lazy = true, priority = 1000 },
     -- { "ajbucci/ipynb.nvim", lazy = true },
 })

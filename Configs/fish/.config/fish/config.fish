@@ -55,6 +55,10 @@ end
 
 if type -q pixi
     pixi completion --shell fish | source
+
+    complete -c pixi -n "__fish_seen_subcommand_from run" -F
+    complete -c pixi -n "__fish_seen_subcommand_from add" -F
+    complete -c pixi -n "__fish_seen_subcommand_from remove" -F
 end
 
 if type -q mutagen

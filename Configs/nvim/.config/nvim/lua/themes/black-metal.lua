@@ -53,7 +53,8 @@ function M.setup(style, variant, utils)
         c.string = utils.get_color("String", "fg")
 
         c.fg_unselected = utils.color_changer.darken(c.fg, 0.55)
-        c.bg_lighter = utils.color_changer.lighten(c.bg, 0.03)
+        c.bg_lighter = utils.color_changer.lighten(c.bg, 0.05)
+        c.bg_selection = utils.color_changer.lighten(c.bg, 0.15)
         c.bg_unselected = utils.color_changer.lighten(c.bg, 0.07)
         c.fg_selected = c.fg
         c.bg_selected = c.bg_unselected
@@ -94,9 +95,11 @@ function M.setup(style, variant, utils)
             SnacksPickerPrompt = { bg = c.bg_lighter },
             SnacksPickerPreviewTitle = { fg = c.bg, bg = c.bg_lighter },
             SnacksPickerPreview = { bg = c.bg },
-            SnacksPickerToggle = { bg = c.bg_lighter, fg = c.bg },
+            SnacksPickerToggle = { bg = c.string, fg = c.bg },
             SnacksPickerDir = { fg = c.string },
             SnacksPickerSelected = { fg = "none" },
+            Visual = { fg = "none", bg = c.fg_unselected, reverse = true },
+            SnacksPickerListCursorLine = { fg = c.alt, bg = c.bg_selection },
             SnacksPickerListFooter = { bg = "none" },
             Directory = { bg = "none" },
 

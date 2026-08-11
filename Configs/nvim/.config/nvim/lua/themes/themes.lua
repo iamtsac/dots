@@ -46,6 +46,21 @@ local themes = {
         { name = "Light", theme = "vscode", style = "light", variant = "default" },
     },
     ["Vague"] = { { name = "Default", theme = "vague", style = "dark", variant = "default" } },
+    ["Melange"] = {
+        { name = "Dark", theme = "melange", style = "dark", variant = "default" },
+        { name = "Light", theme = "melange", style = "light", variant = "default" },
+    },
+    ["Yugen"] = { { name = "Default", theme = "yugen", style = "dark", variant = "default" } },
+    ["RosePine"] = {
+        { name = "Default", theme = "rose_pine", style = "dark", variant = "main" },
+        { name = "Moon", theme = "rose_pine", style = "dark", variant = "moon" },
+        { name = "Dawn", theme = "rose_pine", style = "light", variant = "dawn" },
+    },
+    ["Kanagawa"] = {
+        { name = "Wave", theme = "kanagawa", style = "dark", variant = "wave" },
+        { name = "Dragon", theme = "kanagawa", style = "dark", variant = "dragon" },
+        { name = "Lotus", theme = "kanagawa", style = "light", variant = "lotus" },
+    },
 }
 
 return themes

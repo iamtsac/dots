@@ -91,6 +91,7 @@ require("configs.lsp")
 require("configs.overseer")
 require("utils.term")
 require("utils.direnv_hot_load")
+require("utils.highlighter").setup()
 -- require("configs.ipynb")
 
 local theme_utils = require("utils.theme_utils")

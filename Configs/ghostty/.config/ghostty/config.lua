@@ -78,7 +78,7 @@ config.clipboard_write = "allow"
 config.clipboard_trim_trailing_spaces = true
 config.macos_option_as_alt = true
 config.window_new_tab_position = "end"
--- config.resize_overlay = "never"
+config.gtk_titlebar_style = "native"
 config.gtk_tabs_location = "top"
 config.palette_generate = true
 config.palette_harmonious = false
@@ -86,9 +86,6 @@ config.split_preserve_zoom = true
 config.unfocused_split_opacity = 0.5
 config.window_inherit_working_directory = false
 config.tab_inherit_working_directory = false
-config.window_height = 40
-config.window_width = 200
--- config.window_show_tab_bar = "always"
 
 
 local keybinds_global = {
@@ -237,12 +234,6 @@ end
 out_file:write("\n# Theme\n")
 for _, item in ipairs(final_theme) do
     out_file:write(string.format("%s = %s\n", item.key:gsub("_", "-"), item.val))
-end
-
-out_file:write("\n# Theme\n")
-for _, item in ipairs(final_theme) do
-    local key = item.key:gsub("_", "-")
-    out_file:write(key .. " = " .. item.val .. "\n")
 end
 
 out_file:close()

@@ -30,6 +30,9 @@ esac
 sync_repo() {
     local url=$1
     local dir=$2
+    local start_dir
+    start_dir=$(pwd)
+
     if [ -d "$dir" ]; then
         echo "Updating Git repository: $(basename "$dir")..."
         cd "$dir"
@@ -44,6 +47,7 @@ sync_repo() {
         git clone --depth 1 "$url" "$dir"
         cd "$dir"
     fi
+    cd "$start_dir"
 }
 
 # -----------------------------------------------------------------------------
@@ -70,14 +74,16 @@ manage_zvm_zig() {
         echo "Updating ZVM..."
         zvm upgrade
     fi
-    echo "Ensuring Zig 0.15.2 is configured..."
-    zvm install 0.15.2
-    zvm use 0.15.2
+    echo "Ensuring Zig 0.16.0 is configured..."
+    chmod +x $HOME/.zvm/self/zvm
+    zvm install 0.16.0
+    zvm use 0.16.0
 }
 
 manage_zmx() {
     sync_repo "https://github.com/neurosnap/zmx.git" "$SRC_DIR/zmx"
     echo "Building ZMX Multiplexer..."
+    cd "$SRC_DIR/zmx"
     zig build -Doptimize=ReleaseSafe --prefix "$HOME/.local"
 }
 
@@ -95,20 +101,27 @@ manage_pixi() {
 manage_fish() {
     sync_repo "https://github.com/fish-shell/fish-shell.git" "$SRC_DIR/fish-shell"
     echo "Building/Updating Fish Shell from source..."
-    cmake . -DCMAKE_INSTALL_PREFIX="$HOME/.local/"
+    cd "$SRC_DIR/fish-shell"
+    mkdir -p build && cd build
+    cmake .. -DCMAKE_INSTALL_PREFIX="$HOME/.local"
     make && make install
 }
 
 manage_neovim() {
     sync_repo "https://github.com/neovim/neovim.git" "$SRC_DIR/neovim"
     echo "Building/Updating Neovim from source..."
+    cd "$SRC_DIR/neovim"
     make CMAKE_BUILD_TYPE=Release CMAKE_INSTALL_PREFIX="$HOME/.local"
     make install
 }
 
 manage_cargo_tools() {
     echo "Managing Cargo ecosystem tools..."
-    cargo install --force yazi-build
+
+    if ! command -v yazi &> /dev/null; then
+        echo "Installing yazi..."
+        cargo install yazi-build
+    fi
 
     if ! command -v cargo-install-update &> /dev/null; then
         echo "Installing cargo-update manager with vendored OpenSSL..."
@@ -127,7 +140,6 @@ manage_cargo_tools() {
 
     echo "Bumping out-of-date Cargo packages safely..."
     cargo install-update ripgrep bat eza fd-find zoxide skim tuckr
-    cargo install cargo-update --features vendored-openssl
 }
 
 manage_treesitter() {
@@ -198,7 +210,7 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.zvm/bin:$HOME/.zvm/self:$H
 # Launch fish automatically for SSH sessions
 if [[ -n "$SSH_CLIENT" || -n "$SSH_TTY" ]]; then
     # Check if fish is installed before trying to run it
-    if command -v fish >/dev/null 2>&1; then
+    if [[ -z "$ZMX_SESSION" ]] && command -v fish >/dev/null 2>&1; then
         exec fish
     fi
 fi
