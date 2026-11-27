@@ -67,6 +67,9 @@ end
 
 if status is-interactive
     set -g fish_key_bindings fish_vi_key_bindings
+    bind -M visual -m default y 'fish_clipboard_copy; commandline -f end-selection repaint-mode'
+    bind -M default Y  fish_clipboard_copy
+    bind -M default y,y fish_clipboard_copy
     set -g fish_greeting ""
 
     function sk_history_wrapped
