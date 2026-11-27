@@ -2,13 +2,36 @@ local M = {}
 
 M.sync_ghostty = function(style, c)
     local ghostty_path = vim.fn.expand("~/.config/ghostty/themes/current_theme.lua")
-    local theme_lines = { "local M = {}", "", "M." .. style .. " = {}" }
-    for k, v in pairs(c) do
-        if v and v ~= "" and v ~= "NONE" then
-            table.insert(theme_lines, string.format('M.%s.%s = "%s"', style, k, v))
+    local existing = {}
+    local ok, mod = pcall(dofile, ghostty_path)
+    if ok and type(mod) == "table" then
+        existing = mod
+    end
+
+    existing[style] = c
+
+    local theme_lines = { "local M = {}", "" }
+    local styles = { "dark", "light" }
+    for _, st in ipairs(styles) do
+        if existing[st] then
+            table.insert(theme_lines, "M." .. st .. " = {}")
+            local order = {
+                "background", "foreground", "cursor", "cursor_text",
+                "selection_background", "selection_foreground",
+            }
+            for i = 0, 15 do
+                table.insert(order, "color" .. i)
+            end
+            for _, k in ipairs(order) do
+                local v = existing[st][k]
+                if v and v ~= "" and v ~= "NONE" then
+                    table.insert(theme_lines, string.format('M.%s.%s = "%s"', st, k, v))
+                end
+            end
+            table.insert(theme_lines, "")
         end
     end
-    table.insert(theme_lines, "\nreturn M")
+    table.insert(theme_lines, "return M\n")
 
     local f = io.open(ghostty_path, "w")
     if f then
@@ -134,6 +157,43 @@ M.sync_yazi = function(c, get_color_fn)
     if yf then
         yf:write(table.concat(toml_output, "\n") .. "\n")
         yf:close()
+    end
+end
+
+M.sync_fish = function(style, c)
+    local fish_path = vim.fn.expand("~/.config/fish/conf.d/theme.fish")
+    local sel_bg = c.selection_background or c.color8 or "#444444"
+    local search_bg = c.color4 or "#2fafff"
+
+    local fish_lines = {
+        "# Auto-generated Fish colors via Neovim theme sync",
+        string.format('set -g fish_color_normal "%s"', c.foreground),
+        string.format('set -g fish_color_command "%s"', c.color4),
+        string.format('set -g fish_color_keyword "%s"', c.color5),
+        string.format('set -g fish_color_quote "%s"', c.color2),
+        string.format('set -g fish_color_redirection "%s"', c.color6),
+        string.format('set -g fish_color_end "%s"', c.color2),
+        string.format('set -g fish_color_error "%s"', c.color1),
+        string.format('set -g fish_color_param "%s"', c.foreground),
+        string.format('set -g fish_color_comment "%s"', c.color8),
+        string.format('set -g fish_color_selection --background="%s"', sel_bg),
+        string.format('set -g fish_color_search_match white --background="%s"', search_bg),
+        string.format('set -g fish_color_operator "%s"', c.color6),
+        string.format('set -g fish_color_escape "%s"', c.color6),
+        string.format('set -g fish_color_autosuggestion "%s"', c.color8),
+        string.format('set -g fish_color_cwd "%s"', c.color2),
+        string.format('set -g fish_color_user "%s"', c.color2),
+        "set -g fish_color_host normal",
+        string.format('set -g fish_color_host_remote "%s"', c.color3),
+        string.format('set -g fish_color_status "%s"', c.color1),
+        "set -g fish_color_cancel --reverse",
+        "",
+    }
+
+    local f = io.open(fish_path, "w")
+    if f then
+        f:write(table.concat(fish_lines, "\n"))
+        f:close()
     end
 end
 

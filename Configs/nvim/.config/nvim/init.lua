@@ -24,7 +24,7 @@ vim.o.visualbell = false
 vim.o.autoread = true
 vim.o.backup = false
 vim.o.timeoutlen = 1500
-vim.o.ttimeoutlen = 0
+vim.o.ttimeoutlen = 10
 vim.o.writebackup = false
 vim.o.cmdheight = 1
 vim.o.showcmd = true
@@ -92,7 +92,6 @@ require("configs.overseer")
 require("utils.term")
 require("utils.direnv_hot_load")
 require("utils.highlighter").setup()
--- require("configs.ipynb")
 
 local theme_utils = require("utils.theme_utils")
 theme_utils.load_theme()

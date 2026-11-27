@@ -11,6 +11,7 @@ local M = {}
 M.theme_files = {
   vim.fn.expand("~/.config/yazi/theme.toml"),
   vim.fn.expand("~/.config/ghostty/themes/current_theme.lua"),
+  vim.fn.expand("~/.config/fish/conf.d/theme.fish"),
 }
 
 -- Skip these Host entries from ~/.ssh/config (wildcards, aliases you don't

@@ -3,7 +3,7 @@ local M = {}
 function M.setup(style, variant, utils)
     vim.o.winborder = "rounded"
     vim.opt.background = style
-    c = {
+    local c = {
         bg = "#131313",
         inactiveBg = "#1c1c24",
         fg = "#cdcdcd",

@@ -273,7 +273,7 @@ M.dim = {
 }
 
 M.scroll = {
-    enabled = true,
+    enabled = false,
     animate = {
         duration = { step = 8, total = 200 },
         easing = "linear",
@@ -400,8 +400,8 @@ M.git_diff = {
 
 -- stylua: ignore start
 M.terminal_keys = {
-    ["<C-w>v"] = { "split_v", mode = { "n", "t" }, desc = "Split layout vertically" },
-    ["<C-w>s"] = { "split_h", mode = { "n", "t" }, desc = "Split layout horizontally" },
+    ["<C-w>s"] = { "split_right", mode = { "n", "t" }, desc = "Split terminal to the right" },
+    ["<C-w>v"] = { "split_below", mode = { "n", "t" }, desc = "Split terminal below" },
     ["<C-w>q"] = { "kill_term", mode = { "n", "t" }, desc = "Kill terminal buffer & process" },
     ["<C-w>c"] = { "kill_term", mode = { "n", "t" }, desc = "Kill terminal buffer & process" },
 
@@ -439,7 +439,7 @@ M.terminal = {
     passthrough = true,
     enabled = true,
     shell = "fish",
-    bo = { 
+    bo = {
         filetype = "snacks_terminal",
     },
     win = {
@@ -447,41 +447,49 @@ M.terminal = {
         backdrop = false,
         wo = {
             winbar = term.get_title("%{(b:snacks_terminal.id % 10000) / 10}", "%{b:snacks_terminal.id % 10}"),
-            winhighlight = "FloatBorder:SnacksTerminalBorder,WinBar:SnacksWinBar",
+            winhighlight = "FloatBorder:SnacksTerminalBorder,WinBar:SnacksWinBar,WinBarNC:SnacksWinBar",
         },
         actions = {
-            split_v = function(self)
-                local pid, ws_id = term.get_context(self)
+            -- Split relative to the focused window (adjacent, not the editor edge)
+            -- and don't equalize afterwards, so manual sizes stick.
+            split_right = function(self)
+                local _, ws_id = term.get_context(self)
                 local new_id = term.get_next_split_id(ws_id)
                 if not new_id then
                     return
                 end
 
-                require("snacks").terminal.open(nil, { -- Protected snack check
+                require("snacks").terminal.open(nil, {
                     count = new_id,
                     cwd = vim.fn.getcwd(),
-                    win = { position = "right" },
+                    win = {
+                        relative = "win",
+                        win = vim.api.nvim_get_current_win(),
+                        position = "right",
+                        width = 0.5,
+                        stack = false,
+                    },
                 })
-                vim.schedule(function()
-                    pcall(vim.cmd, "wincmd =")
-                end)
             end,
 
-            split_h = function(self)
-                local pid, ws_id = term.get_context(self)
+            split_below = function(self)
+                local _, ws_id = term.get_context(self)
                 local new_id = term.get_next_split_id(ws_id)
                 if not new_id then
                     return
                 end
 
-                require("snacks").terminal.open(nil, { -- Protected snack check
+                require("snacks").terminal.open(nil, {
                     count = new_id,
                     cwd = vim.fn.getcwd(),
-                    win = { position = "bottom" },
+                    win = {
+                        relative = "win",
+                        win = vim.api.nvim_get_current_win(),
+                        position = "bottom",
+                        height = 0.5,
+                        stack = false,
+                    },
                 })
-                vim.schedule(function()
-                    pcall(vim.cmd, "wincmd =")
-                end)
             end,
 
             kill_term = function(self)

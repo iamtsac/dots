@@ -161,7 +161,9 @@ require("blink.cmp").setup({
         ["<Tab>"] = { "snippet_forward", "fallback" },
         ["<S-Tab>"] = { "snippet_backward", "fallback" },
     },
-
+    sources = {
+        default = { "lsp", "path", "buffer", "snippets"},
+    },
     cmdline = {
         enabled = true,
         completion = {

@@ -34,7 +34,7 @@ function M.setup(style, variant, utils)
 
         if style == "dark" then
             c.alt = utils.color_changer.lighten(utils.get_color("Normal", "bg"), 0.015)
-            c.line = utils.color_changer.lighten(utils.get_color("CursorLine", "bg"), 0.03)
+            c.line = utils.color_changer.lighten(utils.get_color("CursorLine", "bg") or c.bg, 0.03)
             c.fg_unselected = utils.color_changer.darken(c.fg, 0.55)
             c.bg_unselected = utils.color_changer.darken(c.bg, 0.09)
             c.fg_selected = c.fg
@@ -43,8 +43,8 @@ function M.setup(style, variant, utils)
             c.fg_indicator = c.string
             c.fg_border = c.bg_tabbar
         elseif style == "light" then
-            c.alt = utils.color_changer.darken(utils.get_color("Normal", "bg"), 0.05)
-            c.line = utils.color_changer.darken(utils.get_color("CursorLine", "bg"), 0.08)
+            c.alt = utils.color_changer.darken(utils.get_color("Normal", "bg") or c.bg, 0.05)
+            c.line = utils.color_changer.darken(utils.get_color("CursorLine", "bg") or c.bg, 0.08)
             c.fg_unselected = utils.color_changer.lighten(c.fg, 0.55)
             c.bg_unselected = utils.color_changer.darken(c.bg, 0.02)
             c.fg_selected = c.fg

@@ -73,5 +73,4 @@ require("lazy").setup({
     { "bettervim/yugen.nvim", lazy = true, priority = 1000 },
     { "rose-pine/neovim", name = "rose-pine", lazy = true, priority = 1000 },
     { "rebelot/kanagawa.nvim", lazy = true, priority = 1000 },
-    -- { "ajbucci/ipynb.nvim", lazy = true },
 })

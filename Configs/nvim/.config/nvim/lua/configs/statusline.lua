@@ -2,7 +2,7 @@ local branch_cache = ""
 
 local function get_git_diff()
     local icons = { add = "󰐖", change = "󰏬", delete = "" }
-    local colors = { add = "%#GitSignsAdd#", change = "%#GitSignsChange#", delete = "%#GitSignsDelete#" }
+    local colors = { add = "%#MiniDiffSignAdd#", change = "%#MiniDiffSignChange#", delete = "%#MiniDiffSignDelete#" }
     local order = { "add", "change", "delete" }
 
     local has_minidiff, minidiff = pcall(require, "mini.diff")

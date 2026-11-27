@@ -469,8 +469,16 @@ end, { desc = " Delete mark" })
 -- =============================================================================
 -- 9. Terminal
 -- =============================================================================
-vim.keymap.set("t", "<C-[><C-[>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
-vim.keymap.set("t", "<C-[>", "<Esc>", { desc = "Terminal normal mode" })
+local term_esc_last = 0
+vim.keymap.set("t", "<Esc>", function()
+    local now = vim.uv.now()
+    if now - term_esc_last < 250 then
+        term_esc_last = 0
+        return "<C-\\><C-n>"
+    end
+    term_esc_last = now
+    return "<Esc>"
+end, { expr = true, desc = "Terminal: Esc -> shell, Esc Esc -> terminal-normal mode" })
 
 vim.keymap.set("n", "<leader>ts", function()
     local ws_id = term.update_and_get_workspace()
@@ -488,8 +496,8 @@ local function handle_main_toggle()
         ws_id = ws_id,
         default_style = "float",
         default_position = "float",
-        height = 0.98,
-        width = 0.98,
+        height = 0.94,
+        width = 0.95,
     })
 end
 
@@ -513,3 +521,4 @@ vim.api.nvim_set_keymap("n", "<leader>Mt", "<CMD>Checkbox toggle<CR>", { desc = 
 vim.api.nvim_set_keymap("n", "<leader>MH", "<CMD>Heading increase<CR>", { desc = "(.md) Increase Heading" })
 vim.api.nvim_set_keymap("n", "<leader>Mh", "<CMD>Heading decrease<CR>", { desc = "(.md) Decrease Heading" })
 vim.api.nvim_set_keymap("n", "<leader>Mc", "<CMD>Editor edit<CR>", { desc = "(.md) Open Code Editor" })
+

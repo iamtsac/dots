@@ -1,4 +1,4 @@
-utils = require("utils.theme_utils")
+local utils = require("utils.theme_utils")
 
 local M = {}
 
@@ -26,10 +26,10 @@ function M.apply()
         MiniDiffOverContext = { bg = "none", fg = "none" },
         MiniDiffOverContextBuf = { bg = "none", fg = "none" },
 
-        CodeDiffCharInsert = { undercurl = true, sp = utils.get_color("DiffAdd", "fg") },
-        CodeDiffCharDelete = { undercurl = true, sp = utils.get_color("DiffDelete", "fg") },
+        CodeDiffCharInsert = { underline = false, sp = utils.get_color("DiffAdd", "fg") },
+        CodeDiffCharDelete = { underline = false, sp = utils.get_color("DiffDelete", "fg") },
         CodeDiffCharMove = {
-            undercurl = true,
+            underline = false,
             sp = utils.get_color("CodeDiffCharMove", "fg") or utils.get_color("DiffChange", "fg"),
         },
 
@@ -37,8 +37,8 @@ function M.apply()
         SnacksWinBar = { bg = utils.get_color("Normal", "bg") },
     })
 
-    bg = utils.get_color("Normal", "bg")
-    fg = utils.get_color("Normal", "fg")
+    local bg = utils.get_color("Normal", "bg")
+    local fg = utils.get_color("Normal", "fg")
     if vim.o.background == "dark" then
         utils.hl_overwrite({
             StatusLine = { fg = "none", bg = utils.color_changer.lighten(bg, 0.015) },

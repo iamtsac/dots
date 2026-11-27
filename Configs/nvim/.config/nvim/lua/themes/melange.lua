@@ -5,9 +5,10 @@ function M.setup(style, variant, utils)
     vim.opt.background = style
     vim.cmd("colorscheme melange")
     vim.schedule(function()
+        local c
         if style == "dark" then
             c = require("melange.palettes.dark")
-            c.pickerBg = utils.color_changer.lighten(c.a.bg, 0.03)
+            c.pickerBg = utils.color_changer.darken(c.a.bg, 0.08)
             c.bg_unselected = utils.color_changer.darken(c.a.bg, 0.08)
             c.fg_unselected = utils.color_changer.darken(c.a.fg, 0.65)
             c.fg_selected = c.a.fg
@@ -15,6 +16,7 @@ function M.setup(style, variant, utils)
             c.bg_tabbar = c.bg_unselected
             c.fg_indicator = utils.get_color("Boolean", "fg")
             c.fg_border = c.bg_tabbar
+            c.treesitter_sep = utils.color_changer.lighten(c.a.bg, 0.05)
         elseif style == "light" then
             c = require("melange.palettes.light")
             c.pickerBg = utils.color_changer.darken(c.a.bg, 0.03)
@@ -25,9 +27,11 @@ function M.setup(style, variant, utils)
             c.bg_tabbar = c.bg_unselected
             c.fg_indicator = utils.get_color("Boolean", "fg")
             c.fg_border = c.bg_tabbar
+            c.treesitter_sep = utils.color_changer.darken(c.a.bg, 0.15)
         end
 
         utils.hl_overwrite({
+            Search = { bold = false },
             SnacksImageMath = { fg = c.a.bg, bg = c.a.fg },
             SnacksPickerBorder = { fg = c.a.bg, bg = c.bg },
             SnacksPickerInput = { fg = c.a.fg, bg = c.pickerBg },
@@ -41,20 +45,18 @@ function M.setup(style, variant, utils)
             SnacksPickerList = { bg = c.pickerBg },
             SnacksPickerPrompt = { fg = c.func, bg = c.pickerBg },
             SnacksPickerPreviewTitle = { fg = c.a.bg, bg = c.func },
-            SnacksPickerPreview = { bg = c.bg },
+            SnacksPickerPreview = { bg = c.pickerBg },
             SnacksPickerToggle = { bg = c.func, fg = c.bg },
             SnacksPickerDir = { fg = c.parameter },
             SnacksPickerSelected = { link = "Type" },
-            -- StatusLine = { fg = "none", bg = c.bg_tabbar },
             Directory = { bg = "none" },
-            -- StatusLineNC = { fg = "none", bg = c.bg_tabbar },
             CursorLine = { bg = c.line },
             WinSeparator = { fg = c.fg_unselected, bg = "none" },
             NormalFloat = { bg = "none" },
             LineNr = { fg = c.floatBorder, bg = "none" },
             TreesitterContext = { link = "Normal" },
             TreesitterContextLineNumber = { link = "LineNr" },
-            TreesitterContextSeparator = { link = "Comment" },
+            TreesitterContextSeparator = { bg = "none", fg = c.treesitter_sep },
             BlinkCmpMenu = { link = "Normal" },
             BlinkCmpKind = { bg = "none" },
             BlinkCmpSource = { bg = "none" },
@@ -70,9 +72,6 @@ function M.setup(style, variant, utils)
             FloatingTabsIndicator = { fg = c.fg_indicator, bg = c.bg_tabbar },
             FloatingTabsBorder = { fg = c.fg_border, bg = "NONE" },
             FloatingTabsSeparator = { fg = c.fg_indicator, bg = c.bg_tabbar },
-
-            -- StatusLineMain = { fg = c.a.fg, italic = false },
-            -- StatusLineSecondary = { fg = utils.color_changer.darken(c.a.fg, 0.5) },
         })
     end)
 end

@@ -1,6 +1,5 @@
 local M = {}
 local theme_utils = require("utils.theme_utils")
-local theme_sync = require("utils.theme_ssh_sync")
 local snacks = require("snacks")
 
 local theme_data = require("themes.themes")
@@ -12,7 +11,6 @@ local function apply_theme(item, is_final)
 
     if is_final then
         theme_utils.sync_system_theme()
-        theme_sync.sync()
     end
 end
 

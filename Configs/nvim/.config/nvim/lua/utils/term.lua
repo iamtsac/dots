@@ -5,6 +5,7 @@ M.last_focused_pane = {} -- Tracks the last focused pane per project+workspace
 
 M.terminal_history = {}       -- Chronological list of all active terminal IDs
 M.last_global_opened_id = nil -- Tracks if a terminal was opened via the global toggle
+M.pane_sizes = {}            -- [project_ws] = { [term_id] = { width, height } } remembered across toggles
 
 M.resize_step = 5
 M.split_height = 0.3
@@ -172,10 +173,18 @@ function M.toggle_workspace_group(opts)
 
     if any_visible then
         local current_win = vim.api.nvim_get_current_win()
+        -- Snapshot every split pane's size so the layout survives a toggle.
+        M.pane_sizes[memory_key] = {}
         for _, t in ipairs(group_terms) do
-            if M.get_neovim_win(t) == current_win then
+            local w = M.get_neovim_win(t)
+            if w == current_win then
                 M.last_focused_pane[memory_key] = M.get_term_id(t)
-                break
+            end
+            if w and vim.api.nvim_win_is_valid(w) and vim.api.nvim_win_get_config(w).relative == "" then
+                M.pane_sizes[memory_key][M.get_term_id(t)] = {
+                    width = vim.api.nvim_win_get_width(w),
+                    height = vim.api.nvim_win_get_height(w),
+                }
             end
         end
         for _, t in ipairs(group_terms) do
@@ -185,15 +194,48 @@ function M.toggle_workspace_group(opts)
         table.sort(group_terms, function(a, b)
             return (M.get_term_id(a) or 0) < (M.get_term_id(b) or 0)
         end)
+
+        local sizes = M.pane_sizes[memory_key]
+
+        -- Pre-seed remembered sizes so panes open at the right dimensions instead
+        -- of opening default-sized and then visibly snapping into place.
+        if sizes then
+            for _, t in ipairs(group_terms) do
+                local s = sizes[M.get_term_id(t)]
+                if s and t.opts then
+                    t.opts.width = s.width
+                    t.opts.height = s.height
+                end
+            end
+        end
+
+        -- Neutralise snacks' post-open equalize for this tick so it can't flash
+        -- the layout back to equal sizes before we restore the saved ones.
+        local win_mod = require("snacks.win")
+        local real_equalize = win_mod.equalize
+        win_mod.equalize = function() end
+
         for _, t in ipairs(group_terms) do
             t:show()
         end
 
         vim.schedule(function()
+            if real_equalize then
+                win_mod.equalize = real_equalize
+            end
+
             local first_win_id = M.get_neovim_win(group_terms[1])
-            if first_win_id then
-                local config = vim.api.nvim_win_get_config(first_win_id)
-                if config.relative == "" then
+            if first_win_id and vim.api.nvim_win_get_config(first_win_id).relative == "" then
+                if sizes and next(sizes) then
+                    for _, t in ipairs(group_terms) do
+                        local w = M.get_neovim_win(t)
+                        local s = sizes[M.get_term_id(t)]
+                        if w and s and vim.api.nvim_win_is_valid(w) then
+                            pcall(vim.api.nvim_win_set_width, w, s.width)
+                            pcall(vim.api.nvim_win_set_height, w, s.height)
+                        end
+                    end
+                else
                     pcall(vim.cmd, "wincmd =")
                 end
             end
